@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Launch Signal — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#board">Skip to the board</a>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand">
+      <span class="radar-mark" aria-hidden="true"><i></i></span>
+      <div class="brand-copy">
+        <span class="eyebrow">make.fun / token radar</span>
+        <span class="wordmark">LAUNCH SIGNAL</span>
+      </div>
+    </div>
+    <div class="masthead-meta">
+      <span><span class="meta-label">as of</span> <b id="as-of">—</b></span>
+      <span class="source-line"><span class="meta-label">source</span> <b id="source">—</b></span>
+    </div>
+  </div>
+</header>
+
+<main id="board" class="shell" tabindex="-1">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="pulse"></span> Pre-token protocol intelligence</p>
+      <h1>Rank the launch<br><span class="signal-word">before the token.</span></h1>
+      <p class="lede">A radar for protocols whose token does not exist yet. Each row is scored from the protocol's own record — TVL, seven-day growth and time spent with no token — then paired with a costed farm plan. The implied value is this board's claim, not a prediction that a token will ever ship.</p>
+      <p class="disclaimer"><b>No token on record</b> means DefiLlama's record carries no gecko_id or symbol. It does not prove none exists. Protocols whose token already trades are set aside in the All protocols view and never enter the ranking.</p>
+    </div>
+    <div class="stat-grid" aria-label="Radar summary">
+      <article class="stat">
+        <span class="stat-label">Launch candidates ranked</span>
+        <b class="stat-value" id="stat-ranked">—</b>
+        <em>of <span id="stat-pretoken">—</span> records with no token; <span id="stat-screened">—</span> exchange/product records screened out</em>
+      </article>
+      <article class="stat">
+        <span class="stat-label">Watchlist floor</span>
+        <b class="stat-value" id="stat-watch">—</b>
+        <em>every watchlist protocol is on the board</em>
+      </article>
+      <article class="stat">
+        <span class="stat-label">Top implied value</span>
+        <b class="stat-value accent" id="stat-top">—</b>
+        <em id="stat-top-name">—</em>
+      </article>
+      <article class="stat">
+        <span class="stat-label">Live-token protocols</span>
+        <b class="stat-value" id="stat-live">—</b>
+        <em>set aside with market caps, not scored</em>
+      </article>
+    </div>
+  </section>
+
+  <section class="model-strip" aria-labelledby="model-title">
+    <div class="model-copy">
+      <p class="eyebrow">The value model</p>
+      <h2 id="model-title">One formula, every row.</h2>
+      <p>The multiple on TVL falls as TVL rises, growth is bounded so one wild week cannot dominate, and age rewards a protocol that has survived without a token. Category is a sector table, never a list of names.</p>
+    </div>
+    <div class="formula-wrap">
+      <code id="formula">implied = TVL × base × growth × age × category</code>
+      <div class="formula-legend">
+        <span>log TVL multiple</span>
+        <span>7d growth</span>
+        <span>age with no token</span>
+        <span>category</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="Board controls">
+    <label class="field search">
+      <span>Search</span>
+      <input id="q" type="search" placeholder="Protocol, chain or category" autocomplete="off" spellcheck="false">
+    </label>
+    <label class="field">
+      <span>Category</span>
+      <select id="category"><option value="all">All categories</option></select>
+    </label>
+    <label class="field">
+      <span>Chain</span>
+      <select id="chain"><option value="all">All chains</option></select>
+    </label>
+    <label class="field">
+      <span>Sort</span>
+      <select id="sort">
+        <option value="value">Implied value</option>
+        <option value="tvl">TVL</option>
+        <option value="change">7d change</option>
+        <option value="age">Age with no token</option>
+        <option value="name">Name</option>
+        <option value="category">Category</option>
+        <option value="rank">Model rank</option>
+      </select>
+    </label>
+    <div class="field">
+      <span>Scope</span>
+      <div class="segmented" role="group" aria-label="Protocol scope">
+        <button type="button" data-mode="pre" aria-pressed="true">Pre-token</button>
+        <button type="button" data-mode="all" aria-pressed="false">All protocols</button>
+      </div>
+    </div>
+    <label class="check"><input id="watch-only" type="checkbox"> <span>Watchlist only</span></label>
+    <span class="result-count" id="result-count">Loading board</span>
+  </section>
+
+  <section class="panel live-panel" id="live-panel" aria-labelledby="live-title" hidden>
+    <header class="panel-head">
+      <div>
+        <p class="eyebrow">Excluded from the implied ranking</p>
+        <h2 id="live-title">Token already trades</h2>
+        <p class="panel-sub">These records carry a gecko_id or symbol. Their market cap is the market's number, not the model's.</p>
+      </div>
+      <span class="result-count" id="live-count"></span>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Protocol</th>
+            <th scope="col">Category</th>
+            <th scope="col" class="col-num">TVL</th>
+            <th scope="col" class="col-num">7d</th>
+            <th scope="col" class="col-num">Market cap</th>
+            <th scope="col">Symbol</th>
+          </tr>
+        </thead>
+        <tbody id="live-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel board-panel" aria-labelledby="board-title">
+    <header class="panel-head">
+      <div>
+        <p class="eyebrow">Ranked by implied value</p>
+        <h2 id="board-title">The board</h2>
+        <p class="panel-sub" id="board-sub"></p>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span class="legend-watch"></span> watchlist
+        <span class="legend-bar"></span> value vs #1
+      </div>
+    </header>
+    <div class="table-wrap">
+      <table id="board-table">
+        <thead>
+          <tr>
+            <th scope="col" class="col-rank"><button type="button" class="sort-btn" data-sort="rank">Rank</button></th>
+            <th scope="col"><button type="button" class="sort-btn" data-sort="name">Protocol</button></th>
+            <th scope="col" class="col-category"><button type="button" class="sort-btn" data-sort="category">Category</button></th>
+            <th scope="col" class="col-num"><button type="button" class="sort-btn" data-sort="tvl">TVL</button></th>
+            <th scope="col" class="col-num"><button type="button" class="sort-btn" data-sort="change">7d</button></th>
+            <th scope="col"><button type="button" class="sort-btn" data-sort="age">No token</button></th>
+            <th scope="col" class="col-num"><button type="button" class="sort-btn" data-sort="value">Implied value</button></th>
+            <th scope="col" class="col-bar">Signal</th>
+          </tr>
+        </thead>
+        <tbody id="board-body"></tbody>
+      </table>
+    </div>
+    <footer class="panel-foot">
+      <span id="foot-note">Ranks are the model's claim; the array may be sorted differently.</span>
+      <span>Select any row for the full arithmetic and farm plan.</span>
+    </footer>
+  </section>
+
+  <section class="methodology">
+    <article>
+      <p class="eyebrow">Method</p>
+      <h2>How the number is built</h2>
+      <ul>
+        <li><b>Base multiple.</b> A log curve from 1.60× at $5M TVL down to 0.22× at $10B. Small protocols have more room to re-rate; large ones already carry their value in the record.</li>
+        <li><b>Growth.</b> Seven-day TVL change is clamped to −50%…+150% and divided by 300, so the factor runs from 0.83× to 1.50×. An unreported change counts as flat.</li>
+        <li><b>Age with no token.</b> 0.60× at 30 days rising to 1.50× at four years. A protocol that has survived without a token is closer to a launch; an unlisted age uses 365 days.</li>
+        <li><b>Category.</b> A sector table from 0.55× for exchanges to 1.30× for chains. It is a category multiplier, not a hand-picked list of protocol names.</li>
+        <li><b>Board.</b> Every record with no token is screened with the watchlist's product rule (exchanges, bridges, wrapped or staked products, versioned pools). The remaining launch candidates are ranked by implied value, and every watchlist slug is included even when its value is low.</li>
+      </ul>
+    </article>
+    <article>
+      <p class="eyebrow">Caveat</p>
+      <h2>What this is not</h2>
+      <p>This is not a price target, an airdrop promise or a claim that a token will launch. Implied value is a comparative signal built only from the snapshot's TVL, seven-day change and listing age plus a category prior. A protocol may have a token its DefiLlama record does not carry.</p>
+      <p>Farm plans are operational checklists, not financial advice. They budget gas and time from the protocol's own TVL, chain and age; they cannot see contract risk, lockups or eligibility rules. Check the protocol's official app before moving funds, and never pay a wallet to claim.</p>
+      <p class="source-note" id="source-note">Source and snapshot date are shown at the top of the page.</p>
+    </article>
+  </section>
+
+  <footer class="page-foot">
+    <span>Launch Signal · built for make.fun's token launch radar bounty</span>
+    <span>Model <b id="model-version">—</b> · snapshot <b id="foot-date">—</b></span>
+  </footer>
+</main>
+
+<dialog id="detail" class="drawer" aria-labelledby="detail-title"></dialog>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
